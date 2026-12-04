@@ -124,7 +124,7 @@ tr.me td{background:var(--accent-soft)}
   <div class="tiles">
     <div class="tile"><small>دولار رسمي</small><b class="num" id="fxO">—</b></div>
     <div class="tile a"><small>دولار صاغة</small><b class="num" id="fxS">—</b></div>
-    <div class="tile"><small>جرام 21</small><b class="num" id="g21">—</b></div>
+    <div class="tile"><small>جرام 24</small><b class="num" id="g24">—</b></div>
   </div>
   <div class="acts"><button type="button" id="fxRefresh" title="تحديث الأرقام">⟳ تحديث</button><button type="button" id="fxEdit">✎ تعديل</button></div>
   <div class="status" id="status"><span class="dot"></span>بيحمّل…</div>
@@ -413,7 +413,7 @@ function render(){
   if(price!=null && secPrice!=null && Math.abs(price-secPrice) > 5 && c.fresh){ msg += ` · المصادر مختلفة (${fmt(price,0)} مقابل ${fmt(secPrice,0)})`; cls='status warn'; }
   st.className = cls; st.innerHTML = `<span class="dot ${dot}"></span>`; st.append(msg);
   { const lt=$('liveTag'); lt.className='live '+(dot==='live'?'on':dot==='stale'?'stale':''); $('liveTxt').textContent = dot==='live'?'لحظي':dot==='stale'?'قديم':'مقفول'; }
-  $('g21').textContent = fmt(gram24(c.p)*21/24, 0);
+  $('g24').textContent = fmt(gram24(c.p), 0);
   renderSpark(c.p);
 
   const a1 = ago(1), a24 = ago(24);
