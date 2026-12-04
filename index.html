@@ -10,20 +10,20 @@
 :root{
   --bg:#f6f5f1; --card:#ffffff; --ink:#1d1f1c; --muted:#6b6e66; --line:#e3e1d8;
   --accent:#8a6a1f; --accent-soft:#f1e9d2; --up:#14774a; --down:#b3261e; --warn:#a15c00;
-  --cup:#2446c9; --cdown:#c62828;
+  --cup:#2446c9; --cdown:#c62828; --g1:#b8923a;
   --font:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141512; --card:#1d1f1b; --ink:#efeee8; --muted:#a2a599; --line:#2f312b;
     --accent:#d9b863; --accent-soft:#2c2616; --up:#4cc38a; --down:#ff7a70; --warn:#f0b24d; color-scheme:dark;
-    --cup:#6f93ff; --cdown:#ff6b62;
+    --cup:#6f93ff; --cdown:#ff6b62; --g1:#f5e3a8;
   }
 }
 :root[data-theme="dark"]{
     --bg:#141512; --card:#1d1f1b; --ink:#efeee8; --muted:#a2a599; --line:#2f312b;
     --accent:#d9b863; --accent-soft:#2c2616; --up:#4cc38a; --down:#ff7a70; --warn:#f0b24d; color-scheme:dark;
-    --cup:#6f93ff; --cdown:#ff6b62;
+    --cup:#6f93ff; --cdown:#ff6b62; --g1:#f5e3a8;
 }
 /* hidden for now (descriptions + sources status); delete this rule to bring them back */
 .hint:not(#setDetails .hint), #diagBox, p.foot{display:none}
@@ -33,15 +33,31 @@ body{padding:0 max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-a
 .wrap{max-width:760px;margin:0 auto}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
 header{padding:18px 0 10px}
-.hero-label{color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.hero-price{font-size:52px;font-weight:700;line-height:1.1;margin:2px 0}
-.hero-sub{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
-.hero-sub .chg{font-size:17px;font-weight:700}.chg.up{color:var(--up)} .chg.down{color:var(--down)}
-.fxline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;font-size:13.5px;color:var(--muted)}
-.fxline b{color:var(--ink)}
-.fxbtns{margin-inline-start:auto;display:flex;gap:6px}
-.fxline button{border:1px solid var(--line);background:var(--card);color:var(--accent);font:inherit;font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px;cursor:pointer}
-.status{font-size:12.5px;color:var(--muted);margin-top:6px}
+.hdr .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700}
+.logo span{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
+.barr{display:flex;align-items:center;gap:10px}
+.mkt{font-size:12px;color:var(--warn)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.ld{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
+.live.on .ld{background:var(--up);animation:lp 2s infinite}.live.stale .ld{background:var(--warn)}
+@keyframes lp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.live.on .ld{animation:none}}
+.ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:16px;cursor:pointer;line-height:1;display:grid;place-items:center;padding:0}
+.hero{text-align:center;padding:8px 0 2px}
+.pill{display:inline-block;padding:4px 14px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted)}
+.hero-price{font-size:clamp(46px,14vw,64px);font-weight:800;line-height:1.1;margin:2px 0;background:linear-gradient(180deg,var(--g1),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{display:flex;justify-content:center;align-items:center}
+.hero-sub .chg{display:inline-flex;gap:5px;align-items:center;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted);background:var(--card)}
+.chg.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)} .chg.down{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+.spark{width:100%;height:46px;display:block;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.tile small{display:block;font-size:11px;color:var(--muted)}.tile b{font-size:17px}
+.tile.a{background:linear-gradient(180deg,var(--accent-soft),var(--card));border-color:color-mix(in srgb,var(--accent) 35%,transparent)}.tile.a b{color:var(--accent)}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:6px 16px;border-radius:999px;cursor:pointer}
+.status{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
 .status.warn{color:var(--warn);font-weight:600}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:6px}
 .dot.live{background:var(--up)} .dot.stale{background:var(--warn)}
@@ -94,14 +110,21 @@ tr.me td{background:var(--accent-soft)}
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="hero-label"><span>أونصة الدهب (XAU/USD)</span><span style="display:flex;gap:8px;align-items:center"><span id="mkt"></span><button type="button" id="themeBtn" aria-label="تبديل الوضع" style="border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:999px;width:34px;height:34px;font-size:17px;cursor:pointer;line-height:1"></button></span></div>
-  <div class="hero-price"><span class="num" id="oz">—</span></div>
-  <div class="hero-sub">
-    <span class="chg" id="chg1h">—</span>
+<header class="hdr">
+  <div class="bar"><div class="logo"><span aria-hidden="true">◆</span>سعر الدهب</div><div class="barr"><span id="mkt" class="mkt"></span><span class="live" id="liveTag"><i class="ld"></i><span id="liveTxt">لحظي</span></span><button type="button" id="themeBtn" class="ib" aria-label="تبديل الوضع"></button></div></div>
+  <div class="hero">
+    <span class="pill">أونصة الدهب · XAU/USD</span>
+    <div class="hero-price"><span class="num" id="oz">—</span></div>
+    <div class="hero-sub"><span class="chg" id="chg1h">—</span></div>
+    <svg class="spark" id="spark" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
   </div>
+  <div class="tiles">
+    <div class="tile"><small>دولار رسمي</small><b class="num" id="fxO">—</b></div>
+    <div class="tile a"><small>دولار صاغة</small><b class="num" id="fxS">—</b></div>
+    <div class="tile"><small>جرام 21</small><b class="num" id="g21">—</b></div>
+  </div>
+  <div class="acts"><button type="button" id="fxRefresh" title="تحديث الأرقام">⟳ تحديث</button><button type="button" id="fxEdit">✎ تعديل</button></div>
   <div class="status" id="status"><span class="dot"></span>بيحمّل…</div>
-  <div class="fxline"><span>دولار رسمي <b class="num" id="fxO">—</b></span><span>دولار صاغة <b class="num" id="fxS">—</b></span><span class="fxbtns"><button type="button" id="fxRefresh" title="تحديث الأرقام">⟳ تحديث</button><button type="button" id="fxEdit">تعديل</button></span></div>
 </header>
 
 <nav role="tablist" aria-label="الصفحات">
@@ -384,11 +407,21 @@ function renderDiag(){
   const rows = Object.keys(diag).map(k=>k+': '+diag[k]); rows.push('الصفحة مفتوحة من: '+location.protocol);
   rows.forEach(t=>{ const d=document.createElement('div'); d.textContent=t; el.appendChild(d); });
 }
+function renderSpark(cur){
+  const el=$('spark'); if(!el) return;
+  const t0=Date.now()-24*36e5; let a=allTicks().filter(q=>q[0]>=t0).map(q=>q[1]);
+  if(a.length<2){ el.innerHTML=''; return; }
+  if(a.length>80){ const k=a.length/80; a=Array.from({length:80},(_,i)=>a[Math.floor(i*k)]).concat(a[a.length-1]); }
+  const mn=Math.min(...a), mx=Math.max(...a), rg=(mx-mn)||1, W=300, H=46, p=4;
+  const d=a.map((v,i)=>(i/(a.length-1)*W).toFixed(1)+' '+(p+(1-(v-mn)/rg)*(H-2*p)).toFixed(1));
+  const col=a[a.length-1]>=a[0]?'var(--up)':'var(--down)';
+  el.innerHTML=`<defs><linearGradient id="spg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="M${d.join(' L')} V${H} H0Z" fill="url(#spg)"/><path d="M${d.join(' L')}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+}
 function render(){
   renderDiag();
   const c = current();
   const st = $('status');
-  $('mkt').textContent = marketClosed() ? 'السوق العالمي مقفول' : '';
+  $('mkt').textContent = marketClosed() ? 'السوق مقفول' : '';
   if(!c){ st.className='status'; st.innerHTML='<span class="dot"></span>'; st.append('مفيش اتصال بمصدر الأسعار. افتح "حالة المصادر" تحت لمعرفة السبب.'); $('diagBox').open = true; return; }
   $('oz').textContent = fmt(c.p);
   const age = Math.max(0, Math.round((Date.now()-c.t)/1000));
@@ -399,6 +432,9 @@ function render(){
   else { msg = `تحذير: المصدر قديم (${ageTxt}). الرقم ممكن يكون مش حالي.`; cls='status warn'; dot='stale'; }
   if(price!=null && secPrice!=null && Math.abs(price-secPrice) > 5 && c.fresh){ msg += ` · المصادر مختلفة (${fmt(price,0)} مقابل ${fmt(secPrice,0)})`; cls='status warn'; }
   st.className = cls; st.innerHTML = `<span class="dot ${dot}"></span>`; st.append(msg);
+  { const lt=$('liveTag'); lt.className='live '+(dot==='live'?'on':dot==='stale'?'stale':''); $('liveTxt').textContent = dot==='live'?'لحظي':dot==='stale'?'قديم':'مقفول'; }
+  $('g21').textContent = fmt(gram24(c.p)*21/24, 0);
+  renderSpark(c.p);
 
   const a1 = ago(1), a24 = ago(24);
   { const tr=trendRef(), el=$('chg1h'); el.classList.remove('up','down');
