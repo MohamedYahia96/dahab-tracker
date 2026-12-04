@@ -78,7 +78,7 @@ h2{font-size:15px;margin:0 0 10px}
 .zb{position:absolute;right:62px;top:6px;display:flex;gap:4px;z-index:2}.zb button{width:30px;height:30px;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:8px;font:inherit;font-size:16px;line-height:1;cursor:pointer;opacity:.9}
 svg.chart{touch-action:pan-y;cursor:grab;user-select:none}
 svg.chart{width:100%;display:block;touch-action:pan-y}
-.cstats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:6px}.cstats>div{border:1px solid var(--line);border-radius:10px;padding:6px 6px;text-align:center}.cstats small{display:block;font-size:11px;color:var(--muted)}.cstats .v{font-size:13.5px;font-weight:700}
+.cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.cstats>div{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;min-width:0}.cstats small{display:block;font-size:11px;color:var(--muted)}.cstats .v{display:block;font-size:13px;font-weight:700;white-space:nowrap}
 .ohlc{direction:ltr;text-align:left;font-size:12.5px;color:var(--muted);margin:2px 0 6px;min-height:20px;font-variant-numeric:tabular-nums}
 .ohlc b{color:var(--ink);font-weight:600}
 .hint{color:var(--muted);font-size:12.5px;margin:8px 0 0}
@@ -94,8 +94,8 @@ input.ltr{direction:ltr;text-align:left}
 .bresale{margin-top:10px;display:flex;justify-content:space-between;align-items:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--accent)}
 .bresale b{font-size:20px}
 .btiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.btiles div{border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}
-.btiles>div>span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}.btiles b{display:block;white-space:nowrap;font-size:20px;font-weight:700;color:var(--ink);line-height:1.2}.btiles b small{font-size:12px;font-weight:400;color:var(--muted)}
+.btiles div{border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;background:var(--card)}
+.btiles>div>span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.btiles b{display:block;white-space:nowrap;font-size:17px;font-weight:700;color:var(--ink);line-height:1.2}.btiles b small{font-size:11px;font-weight:400;color:var(--muted)}
 .bworld{margin-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);padding:8px 2px}
 .bworld b{color:var(--ink);font-size:16px}
 .gt .kn{font-weight:700}.gt .tr{font-size:12px;font-weight:600;color:var(--muted)}.gt .tr.up{color:var(--up)}.gt .tr.down{color:var(--down)}.gt .m{color:var(--muted)}.gt th{line-height:1.3}.gt td,.gt th{text-align:center}.gt td.kn,.gt th:first-child{text-align:start}
@@ -157,7 +157,8 @@ tr.me td{background:var(--accent-soft)}
     <div class="ohlc" id="ohlcInfo"></div>
     <div id="chartBox"><div class="zb"><button type="button" id="zIn" aria-label="تكبير">+</button><button type="button" id="zOut" aria-label="تصغير">−</button><button type="button" id="zReset" aria-label="رجوع للوضع الأصلي">⟲</button></div><svg class="chart" id="chart" role="img" aria-label="حركة سعر الأونصة"></svg></div>
     <div class="cstats">
-      <div><small>أعلى / أقل</small><span class="v num" id="hiLo">—</span></div>
+      <div><small>أعلى</small><span class="v num" id="hi">—</span></div>
+      <div><small>أقل</small><span class="v num" id="lo">—</span></div>
       <div><small>عن ساعة</small><span class="v chg" id="c1">—</span></div>
       <div><small>عن 24 ساعة</small><span class="v chg" id="c24">—</span></div>
     </div>
@@ -476,7 +477,7 @@ function renderChart(){
   if(ctype==='ha') all = heikin(all);
   const lineLike = ctype==='line' || ctype==='area';
   const Ndef = lineLike ? 140 : Math.max(20, Math.floor((W-pl-pr)/10));
-  if(all.length < 2){ svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="12">بيحمّل بيانات الشارت…</text>`; $('hiLo').textContent='—'; shown=[]; return; }
+  if(all.length < 2){ svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="12">بيحمّل بيانات الشارت…</text>`; $('hi').textContent='—'; $('lo').textContent='—'; shown=[]; return; }
   const nMax = Math.max(all.length, Ndef)*2, nMin = 8;
   view.n = Math.min(nMax, Math.max(nMin, Math.round(view.n || Ndef)));
   view.off = Math.min(Math.max(0, all.length - view.n), Math.max(0, Math.round(view.off)));
@@ -520,7 +521,7 @@ function renderChart(){
   const m2 = `<line x1="${pl}" x2="${W-pr}" y1="${ly}" y2="${ly}" stroke="${lc}" stroke-dasharray="3 3" stroke-width="1"/>`+
        `<rect x="${W-pr+1}" y="${(ly-9).toFixed(1)}" width="${pr-2}" height="18" rx="3" fill="${lc}"/><text x="${W-pr/2}" y="${(+ly+4).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">${fmt(L.c)}</text>`;
   svg.innerHTML = `<defs><clipPath id="cp"><rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}"/></clipPath></defs>` + g + `<g clip-path="url(#cp)">` + m1 + `</g>` + m2;
-  $('hiLo').textContent = `${fmt(Math.max(...cs.map(x=>x.h)))} / ${fmt(Math.min(...cs.map(x=>x.l)))}`;
+  $('hi').textContent = fmt(Math.max(...cs.map(x=>x.h))); $('lo').textContent = fmt(Math.min(...cs.map(x=>x.l)));
   if(!svg._pinned) setInfo(L);
 }
 function chartPoint(e){
