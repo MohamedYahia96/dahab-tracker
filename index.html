@@ -10,20 +10,20 @@
 :root{
   --bg:#f6f5f1; --card:#ffffff; --ink:#1d1f1c; --muted:#6b6e66; --line:#e3e1d8;
   --accent:#8a6a1f; --accent-soft:#f1e9d2; --up:#14774a; --down:#b3261e; --warn:#a15c00;
-  --cup:#2446c9; --cdown:#c62828; --g1:#b8923a;
+  --cup:#2446c9; --cdown:#c62828; --g1:#b8923a; --onacc:#ffffff;
   --font:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141512; --card:#1d1f1b; --ink:#efeee8; --muted:#a2a599; --line:#2f312b;
     --accent:#d9b863; --accent-soft:#2c2616; --up:#4cc38a; --down:#ff7a70; --warn:#f0b24d; color-scheme:dark;
-    --cup:#6f93ff; --cdown:#ff6b62; --g1:#f5e3a8;
+    --cup:#6f93ff; --cdown:#ff6b62; --g1:#f5e3a8; --onacc:#1d1608;
   }
 }
 :root[data-theme="dark"]{
     --bg:#141512; --card:#1d1f1b; --ink:#efeee8; --muted:#a2a599; --line:#2f312b;
     --accent:#d9b863; --accent-soft:#2c2616; --up:#4cc38a; --down:#ff7a70; --warn:#f0b24d; color-scheme:dark;
-    --cup:#6f93ff; --cdown:#ff6b62; --g1:#f5e3a8;
+    --cup:#6f93ff; --cdown:#ff6b62; --g1:#f5e3a8; --onacc:#1d1608;
 }
 /* hidden for now (descriptions + sources status); delete this rule to bring them back */
 .hint:not(#setDetails .hint), #diagBox, p.foot{display:none}
@@ -98,6 +98,7 @@ input.ltr{direction:ltr;text-align:left}
 .btiles>div>span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.btiles b{display:block;white-space:nowrap;font-size:17px;font-weight:700;color:var(--ink);line-height:1.2}.btiles b small{font-size:11px;font-weight:400;color:var(--muted)}
 .bworld{margin-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);padding:8px 2px}
 .bworld b{color:var(--ink);font-size:16px}
+.gt th:nth-child(3){background:var(--accent);color:var(--onacc);border-radius:8px 8px 0 0}.gt td:nth-child(3){background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:16px}.gt tbody tr:last-child td:nth-child(3){border-radius:0 0 8px 8px}
 .gt .kn{font-weight:700}.gt .tr{font-size:12px;font-weight:600;color:var(--muted)}.gt .tr.up{color:var(--up)}.gt .tr.down{color:var(--down)}.gt .m{color:var(--muted)}.gt th{line-height:1.3}.gt td,.gt th{text-align:center}.gt td.kn,.gt th:first-child{text-align:start}
 #setDetails summary{cursor:pointer;font-weight:700;color:var(--accent)}#setDetails[open] summary{margin-bottom:10px}
 .total{font-size:30px;font-weight:700}
