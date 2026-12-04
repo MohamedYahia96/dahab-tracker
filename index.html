@@ -86,6 +86,8 @@ label{display:block;color:var(--muted);font-size:13px;margin:10px 0 4px}
 input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 input.ltr{direction:ltr;text-align:left}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2>div{display:flex;flex-direction:column;min-width:0}.grid2>div>label{flex:1}   /* labels may wrap to 1-2 lines: push inputs to the bottom so a row always lines up */
+.grid2>div.full{grid-column:1/-1}
 .btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer}
 .bhero{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:16px;text-align:center;color:var(--accent)}
 .bhero .bl{font-size:13px;color:var(--muted)}.bhero .bv{font-size:34px;font-weight:700}
@@ -172,9 +174,9 @@ tr.me td{background:var(--accent-soft)}
       <div><label for="rate">دولار الصاغة (اللي بيسعّر بيه المحل)</label><input class="ltr" id="rate" inputmode="decimal"></div>
     </div>
     <div class="grid2">
-      <div><label for="spread">فرق البيع عن الشراء (%)</label><input class="ltr" id="spread" inputmode="decimal"></div>
       <div><label for="calib24">أو اكتب جرام 24 اللي قاله التاجر</label><input class="ltr" id="calib24" inputmode="decimal" placeholder="مثلاً 6583"></div>
       <div><label for="calib">أو اكتب جرام 21 اللي قدامك</label><input class="ltr" id="calib" inputmode="decimal" placeholder="مثلاً 5805"></div>
+      <div class="full"><label for="spread">فرق البيع عن الشراء (%)</label><input class="ltr" id="spread" inputmode="decimal"></div>
     </div>
     <p class="hint">يوم الشراء اكتب دولار الصاغة اللي المحل شغال بيه، وكل الأسعار في الصفحتين بتتحسب من جديد. الأرقام بتفضل محفوظة على جهازك.</p>
     <p class="hint" id="official">الدولار الرسمي (مرجع): بيحمّل…</p>
