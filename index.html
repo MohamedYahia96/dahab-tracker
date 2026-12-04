@@ -295,6 +295,8 @@ async function pullOfficial(){
     const j = await getJson('official.json?_='+Math.floor(Date.now()/60000),'official');
     if(j && j.cbe && j.cbe.buy>0 && j.cbe.sell>0){ cbeLive = j.cbe; store.set('cbe', cbeLive); }
     if(j && j.bridge && j.bridge.r>0) bridge = j.bridge;
+    // sarrafa dollar: automatic default; a value you typed/calibrated by hand (store 'rate') always wins
+    if(j && j.sagha && j.sagha.r>0 && store.get('rate',null)==null){ rate = j.sagha.r; if(document.activeElement !== $('rate')) $('rate').value = rate; }
   }catch(e){}
   render();
 }
@@ -638,7 +640,7 @@ $('rate').value = rate; $('spread').value = spreadPct;
 $('spread').onchange = ()=>{ const n=num($('spread').value); if(n!=null && n>=0 && n<10){ spreadPct=n; store.set('spread',n); } $('spread').value=spreadPct; render(); };
 $('fxEdit').onclick = ()=>{ document.querySelector('[data-tab=prices]').click(); $('setDetails').open=true; $('rate').scrollIntoView({block:'center'}); $('rate').focus(); $('rate').select(); };
 $('official_in').onchange = ()=>{ const n=num($('official_in').value); if(n>0){ offManual=n; store.set('off',n); } else { offManual=null; store.set('off',null); } render(); };
-$('rate').onchange = ()=>{ const n=num($('rate').value); if(n>0){ rate=n; store.set('rate',n); render(); } else $('rate').value=rate; };
+$('rate').onchange = ()=>{ const n=num($('rate').value); if(n>0){ rate=n; store.set('rate',n); render(); } else { store.set('rate',null); pullOfficial(); $('rate').value=rate; } };
 $('calib24').onchange = ()=>{ const g=num($('calib24').value), c=current(); if(g>0 && c){ rate = +(g*OZ_G/c.p).toFixed(2); store.set('rate',rate); $('rate').value=rate; $('calib24').value=''; render(); } };
 $('calib').onchange = ()=>{ const g21=num($('calib').value), c=current(); if(g21>0 && c){ rate = +(g21/(21/24)*OZ_G/c.p).toFixed(2); store.set('rate',rate); $('rate').value=rate; render(); } };
 fillSelects();

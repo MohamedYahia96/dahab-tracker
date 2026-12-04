@@ -48,8 +48,20 @@ async function bridge() {
   return null;
 }
 
+// Sarrafa (gold-shop) dollar: dahabchart's public JSON. The shop sites above only copy the official CBE rate.
+async function sagha(cbeMid) {
+  const r = await fetch('https://www.dahabchart.com/api/prices', { headers: { ...HEADERS, Accept: 'application/json' }, signal: AbortSignal.timeout(25000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  const v = Number(j && j.raw && j.raw.saghaUsd);
+  if (!(v > 20 && v < 200)) throw new Error('no clear sagha rate in payload');
+  // sagha dollar sits a little above the official one; anything far outside that band is suspicious
+  if (cbeMid && (v < cbeMid * 0.98 || v > cbeMid * 1.15)) throw new Error(`sagha ${v} is outside the sane band around official ${cbeMid}`);
+  return { r: v, src: 'dahabchart' };
+}
+
 const prev = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {};
-const out = { cbe: prev.cbe || null, bridge: prev.bridge || null, t: prev.t || 0 };
+const out = { cbe: prev.cbe || null, bridge: prev.bridge || null, sagha: prev.sagha || null, t: prev.t || 0 };
 
 let fresh = false;
 try { out.cbe = await cbe(); fresh = true; console.log('cbe: OK', JSON.stringify(out.cbe)); }
@@ -57,6 +69,11 @@ catch (e) { console.log('cbe: FAILED - ' + e.message); }
 
 const b = await bridge();
 if (b) { out.bridge = b; fresh = true; }
+
+try {
+  const mid = out.cbe ? (out.cbe.buy + out.cbe.sell) / 2 : (out.bridge ? out.bridge.r : null);
+  out.sagha = await sagha(mid); fresh = true; console.log('sagha: OK', JSON.stringify(out.sagha));
+} catch (e) { console.log('sagha: FAILED - ' + e.message + ' (keeping previous: ' + JSON.stringify(out.sagha) + ')'); }
 
 if (!fresh) { console.log('Nothing fetched; keeping previous official.json.'); process.exit(1); }
 
