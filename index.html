@@ -229,6 +229,7 @@ const diag = {};
 let fx = null;   // reference USD/EGP (open.er-api.com, daily)
 let back = [];   // [ms, price] 5-minute samples from xaus intraday (last 48h)
 let daily = [];  // daily candles from xaus history
+let hist = [];   // [ms, price] samples recorded by the GitHub Action (history.json, same origin as the page)
 
 /* ---------- market hours (UTC): closed Fri 22:00 -> Sun 23:00 ---------- */
 function marketClosed(d=new Date()){
@@ -308,6 +309,10 @@ async function pullBackfill(){
   try{ const j = await getJson('https://xaus.com/api/v1/intraday?symbol=xau&hours=48','xaus-48h'); if(Array.isArray(j.points)) back = j.points.map(q=>[q.t*1000, q.p]).filter(q=>q[1]>0); }catch(e){}
   render();
 }
+async function pullHistory(){
+  try{ const j = await getJson('history.json?_='+Math.floor(Date.now()/60000),'history'); if(Array.isArray(j)) hist = j.filter(q=>Array.isArray(q) && q[1]>0); }catch(e){}
+  render();
+}
 async function pullDaily(){
   try{ const j = await getJson('https://xaus.com/api/v1/history','xaus-daily');
     if(Array.isArray(j.points)){ const a = j.points.map(q=>({t:Date.parse(q.d), h:+q.h, l:+q.l, c:+q.c})).filter(x=>x.c>0 && !isNaN(x.t)).sort((p,q)=>p.t-q.t);
@@ -351,7 +356,7 @@ function persistPts(){
   pts = out; store.set('pts', pts);
 }
 function allTicks(){
-  const m = back.concat(pts); const c = current();
+  const m = back.concat(hist, pts); const c = current();
   if(c) m.push([Date.now(), c.p]);
   m.sort((x,y)=>x[0]-y[0]);
   const out = []; for(const q of m){ if(!out.length || q[0] > out[out.length-1][0]) out.push(q); }
@@ -642,11 +647,11 @@ $('themeBtn').onclick = ()=>{ const t=isDark()?'light':'dark'; document.document
 paintTheme();
 // manual refresh
 $('fxRefresh').onclick = ()=>{ const b=$('fxRefresh'); b.textContent='⟳ …'; b.disabled=true;
-  Promise.allSettled([pullPrimary(),pullSecondary(),pullBackfill(),pullDaily(),pullFx(),pullOfficial()]).then(()=>{ render(); b.textContent='⟳ تحديث'; b.disabled=false; }); };
+  Promise.allSettled([pullPrimary(),pullSecondary(),pullHistory(),pullBackfill(),pullDaily(),pullFx(),pullOfficial()]).then(()=>{ render(); b.textContent='⟳ تحديث'; b.disabled=false; }); };
 
-pullPrimary(); pullSecondary(); pullBackfill(); pullDaily(); pullFx(); pullOfficial();
+pullPrimary(); pullSecondary(); pullHistory(); pullBackfill(); pullDaily(); pullFx(); pullOfficial();
 setInterval(pullFx, 6*3600000); setInterval(pullOfficial, 6*3600000);
-setInterval(pullBackfill, 600000); setInterval(pullDaily, 3600000);
+setInterval(pullBackfill, 600000); setInterval(pullHistory, 300000); setInterval(pullDaily, 3600000);
 setInterval(pullPrimary, 10000);
 setInterval(pullSecondary, 30000);
 setInterval(render, 5000);
