@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>متابع الدهب</title>
+<title>دهب لايف</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgA%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f7e7b0%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23d9b863%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a98030%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%231b1a14%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23d9b863%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%222%22%2F%3E%3Cpolygon%20points%3D%2220%2C38%2044%2C38%2052%2C48%2012%2C48%22%20fill%3D%22%23f7e7b0%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2248%22%20width%3D%2240%22%20height%3D%225%22%20rx%3D%221.5%22%20fill%3D%22url%28%23lgA%29%22%2F%3E%3Cpolyline%20points%3D%2214%2C30%2026%2C22%2034%2C27%2050%2C13%22%20fill%3D%22none%22%20stroke%3D%22url%28%23lgA%29%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolygon%20points%3D%2252%2C11%2052%2C22%2041%2C15%22%20transform%3D%22rotate%288%2048%2015%29%22%20fill%3D%22%23f7e7b0%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
 <style>
 /* layout: one narrow column, sticky price header, three tabs; ounce is the hero number */
@@ -35,7 +36,7 @@ body{padding:0 max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-a
 header{padding:18px 0 10px}
 .hdr .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700}
-.logo span{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
+.logo svg{width:30px;height:30px;display:block;flex:none}
 .barr{display:flex;align-items:center;gap:10px}
 .mkt{font-size:12px;color:var(--warn)}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
@@ -114,7 +115,7 @@ tr.me td{background:var(--accent-soft)}
 <body>
 <div class="wrap">
 <header class="hdr">
-  <div class="bar"><div class="logo"><span aria-hidden="true">◆</span>سعر الدهب</div><div class="barr"><span id="mkt" class="mkt"></span><span class="live" id="liveTag"><i class="ld"></i><span id="liveTxt">لحظي</span></span><button type="button" id="themeBtn" class="ib" aria-label="تبديل الوضع"></button></div></div>
+  <div class="bar"><div class="logo"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e7b0"/><stop offset=".55" stop-color="#d9b863"/><stop offset="1" stop-color="#a98030"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#1b1a14"/><rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#d9b863" stroke-opacity=".35" stroke-width="2"/><polygon points="20,38 44,38 52,48 12,48" fill="#f7e7b0"/><rect x="12" y="48" width="40" height="5" rx="1.5" fill="url(#lgA)"/><polyline points="14,30 26,22 34,27 50,13" fill="none" stroke="url(#lgA)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polygon points="52,11 52,22 41,15" transform="rotate(8 48 15)" fill="#f7e7b0"/></svg>دهب لايف</div><div class="barr"><span id="mkt" class="mkt"></span><span class="live" id="liveTag"><i class="ld"></i><span id="liveTxt">لحظي</span></span><button type="button" id="themeBtn" class="ib" aria-label="تبديل الوضع"></button></div></div>
   <div class="hero">
     <span class="pill">أونصة الدهب · XAU/USD</span>
     <div class="hero-price"><span class="num" id="oz">—</span></div>
