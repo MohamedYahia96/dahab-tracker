@@ -1,0 +1,33 @@
+name: Record official dollar rate
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # hourly at :17 (off the busy marks)
+  workflow_dispatch:       # run by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record-price      # same group as record.yml so the two never push at the same moment
+  cancel-in-progress: false
+
+jobs:
+  official:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/official.mjs
+      - name: Commit official.json
+        run: |
+          if [ -n "$(git status --porcelain official.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add official.json
+            git commit -m "chore: record official rate [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi

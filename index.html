@@ -289,39 +289,13 @@ async function pullSecondary(){
   afterPull();
 }
 
-async function pullCbe(){
-  const tag = 'cbe', ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 20000);
-  try{
-    const r = await fetch('https://www.cbe.org.eg/ar/economic-research/statistics/exchange-rates',{cache:'no-store',signal:ctl.signal});
-    if(!r.ok){ diag[tag] = 'HTTP '+r.status; return false; }
-    const txt = (await r.text()).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
-    const m = txt.match(/دولار\s*أمريك[ىي]\s*([\d.]+)\s*([\d.]+)/);
-    const buy = m ? parseFloat(m[1]) : NaN, sell = m ? parseFloat(m[2]) : NaN;
-    if(!(buy>20 && buy<200 && Math.abs(sell-buy)<3)){ diag[tag] = 'الصفحة اتقرت لكن مفيش سعر دولار واضح جواها'; return false; }
-    const d = txt.match(/متوسط أسعار السوق[^\d]{0,40}(\d{1,2}\s+\S+\s+\d{4})/);
-    cbeLive = {buy, sell, date: d ? d[1] : 'آخر تحديث'}; store.set('cbe', cbeLive); diag[tag] = 'OK'; return true;
-  }catch(e){ diag[tag] = (e && e.name==='AbortError') ? 'مفيش رد (اتأخر)' : 'اتمنع أو فشل الاتصال (' + (e && e.message || 'network') + ')'; return false; }
-  finally{ clearTimeout(to); }
-}
-async function pullBridge(){
-  const srcs = [
-    {tag:'bridge-circle', name:'جولدن سيركل', url:'https://golden-circle.net/ar/prices', re:/سعر الدولار في الصاغة\s*:?\s*([\d.]+)/},
-    {tag:'bridge-bullion', name:'جولد بيليون', url:'https://goldbullioneg.com/%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1-%d8%a7%d9%84%d8%b0%d9%87%d8%a8/', re:/الدولار\s*[\d.]+\s*ج\s*([\d.]+)\s*([\d.]+)/}
-  ];
-  for(const sr of srcs){
-    try{
-      const r = await fetch(sr.url,{cache:'no-store'}); if(!r.ok){ diag[sr.tag] = 'HTTP '+r.status; continue; }
-      const txt = (await r.text()).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
-      const m = txt.match(sr.re); const a = m ? parseFloat(m[1]) : NaN, b2 = m && m[2] ? parseFloat(m[2]) : a;
-      if(!(a>20 && a<200 && Math.abs(b2-a)<3)){ diag[sr.tag] = 'الصفحة اتقرت لكن الدولار مش واضح فيها'; continue; }
-      bridge = {r:(a+b2)/2, src:sr.name}; diag[sr.tag] = 'OK'; return true;
-    }catch(e){ diag[sr.tag] = 'اتمنع أو فشل الاتصال'; }
-  }
-  return false;
-}
 async function pullOfficial(){
-  const ok = await pullCbe();
-  if(!ok) await pullBridge();
+  // official.json is written hourly by the GitHub Action (cbe.org.eg and the shops block browsers via CORS, not servers)
+  try{
+    const j = await getJson('official.json?_='+Math.floor(Date.now()/60000),'official');
+    if(j && j.cbe && j.cbe.buy>0 && j.cbe.sell>0){ cbeLive = j.cbe; store.set('cbe', cbeLive); }
+    if(j && j.bridge && j.bridge.r>0) bridge = j.bridge;
+  }catch(e){}
   render();
 }
 async function pullFx(){
