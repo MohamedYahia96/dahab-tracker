@@ -435,6 +435,8 @@ function candles(){
     if(!cur || cur.t !== k){ cur = {t:k, o:p, h:p, l:p, c:p}; out.push(cur); }
     else { if(p>cur.h) cur.h=p; if(p<cur.l) cur.l=p; cur.c=p; }
   }
+  // continuous market: each candle opens where the previous one closed, so candles touch (like TradingView / goldprice.org)
+  for(let i=1;i<out.length;i++){ const x=out[i]; x.o = out[i-1].c; if(x.o>x.h) x.h=x.o; if(x.o<x.l) x.l=x.o; }
   return out;
 }
 function heikin(cs){
