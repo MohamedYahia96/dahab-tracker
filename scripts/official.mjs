@@ -29,9 +29,10 @@ async function cbe() {
   return { buy, sell, date: d ? d[1] : 'آخر تحديث' };
 }
 
+const BULLION_URL = 'https://goldbullioneg.com/%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1-%d8%a7%d9%84%d8%b0%d9%87%d8%a8/';
 const BRIDGES = [
   { name: 'جولدن سيركل', url: 'https://golden-circle.net/ar/prices', re: /سعر الدولار في الصاغة\s*:?\s*([\d.]+)/ },
-  { name: 'جولد بيليون', url: 'https://goldbullioneg.com/%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1-%d8%a7%d9%84%d8%b0%d9%87%d8%a8/', re: /الدولار\s*[\d.]+\s*ج\s*([\d.]+)\s*([\d.]+)/ },
+  { name: 'جولد بيليون', url: BULLION_URL, re: /الدولار\s*[\d.]+\s*ج\s*([\d.]+)\s*([\d.]+)/ },
 ];
 
 async function bridge() {
@@ -48,16 +49,35 @@ async function bridge() {
   return null;
 }
 
-// Sarrafa (gold-shop) dollar: dahabchart's public JSON. The shop sites above only copy the official CBE rate.
-async function sagha(cbeMid) {
-  const r = await fetch('https://www.dahabchart.com/api/prices', { headers: { ...HEADERS, Accept: 'application/json' }, signal: AbortSignal.timeout(25000) });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json();
-  const v = Number(j && j.raw && j.raw.saghaUsd);
-  if (!(v > 20 && v < 200)) throw new Error('no clear sagha rate in payload');
+// Sarrafa (gold-shop) dollar. Primary: dahabchart's public JSON. Backup: the figure goldbullioneg prints in its page header.
+// (golden-circle is NOT used here: its header shows the official rate while its prices use a higher one.)
+function inBand(v, cbeMid, name) {
+  if (!(v > 20 && v < 200)) throw new Error(`${name}: no clear sagha rate`);
   // sagha dollar sits a little above the official one; anything far outside that band is suspicious
-  if (cbeMid && (v < cbeMid * 0.98 || v > cbeMid * 1.15)) throw new Error(`sagha ${v} is outside the sane band around official ${cbeMid}`);
-  return { r: v, src: 'dahabchart' };
+  if (cbeMid && (v < cbeMid * 0.98 || v > cbeMid * 1.15)) throw new Error(`${name}: ${v} is outside the sane band around official ${cbeMid}`);
+  return v;
+}
+async function saghaDahabchart(cbeMid) {
+  const r = await fetch('https://www.dahabchart.com/api/prices', { headers: { ...HEADERS, Accept: 'application/json' }, signal: AbortSignal.timeout(25000) });
+  if (!r.ok) throw new Error('dahabchart: HTTP ' + r.status);
+  const j = await r.json();
+  return { r: inBand(Number(j && j.raw && j.raw.saghaUsd), cbeMid, 'dahabchart'), src: 'dahabchart' };
+}
+async function saghaBullion(cbeMid) {
+  const txt = await page(BULLION_URL);
+  const m = txt.match(/سعر دولار الذهب والصاغة\s*:?\s*([\d.]+)/);
+  return { r: inBand(m ? parseFloat(m[1]) : NaN, cbeMid, 'bullion'), src: 'جولد بيليون' };
+}
+async function sagha(cbeMid) {
+  const got = [];
+  for (const [name, fn] of [['dahabchart', saghaDahabchart], ['bullion', saghaBullion]]) {
+    try { const v = await fn(cbeMid); got.push(v); console.log(`sagha ${name}: OK ${v.r}`); }
+    catch (e) { console.log(`sagha ${name}: FAILED - ${e.message}`); }
+  }
+  if (!got.length) throw new Error('no sagha source worked');
+  const [main, alt] = got;   // dahabchart first, bullion only if dahabchart failed
+  if (alt && Math.abs(alt.r - main.r) / main.r > 0.02) console.log(`WARNING: sagha sources disagree: ${main.src} ${main.r} vs ${alt.src} ${alt.r}`);
+  return alt ? { ...main, alt: { r: alt.r, src: alt.src } } : main;
 }
 
 const prev = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {};
@@ -72,7 +92,7 @@ if (b) { out.bridge = b; fresh = true; }
 
 try {
   const mid = out.cbe ? (out.cbe.buy + out.cbe.sell) / 2 : (out.bridge ? out.bridge.r : null);
-  out.sagha = await sagha(mid); fresh = true; console.log('sagha: OK', JSON.stringify(out.sagha));
+  out.sagha = await sagha(mid); fresh = true; console.log('sagha result:', JSON.stringify(out.sagha));
 } catch (e) { console.log('sagha: FAILED - ' + e.message + ' (keeping previous: ' + JSON.stringify(out.sagha) + ')'); }
 
 if (!fresh) { console.log('Nothing fetched; keeping previous official.json.'); process.exit(1); }
