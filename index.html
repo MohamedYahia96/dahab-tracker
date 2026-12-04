@@ -624,14 +624,22 @@ $('tf').onchange = ()=>{ tf=$('tf').value; store.set('tf',tf); resetView(); $('c
   const svg=$('chart'); let drag=null;
   const zoom=f=>{ view.n=(view.n||shown.length)*f; view.ys=Math.min(6,Math.max(.25,view.ys*f)); renderChart(); };
   $('zIn').onclick=()=>zoom(1/1.4); $('zOut').onclick=()=>zoom(1.4); $('zReset').onclick=()=>{ resetView(); svg._pinned=false; renderChart(); };
-  svg.addEventListener('pointerdown', e=>{ drag={x:e.clientX,y:e.clientY,off:view.off,yo:view.yo,moved:false,touch:e.pointerType==='touch'}; });
+  const ptrs = new Map(); let pinch = null;   // active touch/mouse pointers; two fingers = pinch zoom
+  const two = ()=>{ const [p,q]=[...ptrs.values()]; return Math.hypot(p.x-q.x, p.y-q.y)||1; };
+  svg.addEventListener('pointerdown', e=>{
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){ pinch={d0:two(), n0:view.n||shown.length, ys0:view.ys}; drag=null; return; }
+    drag={x:e.clientX,y:e.clientY,off:view.off,yo:view.yo,moved:false,touch:e.pointerType==='touch'}; });
   svg.addEventListener('pointermove', e=>{
+    if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch && ptrs.size>=2){ const f=pinch.d0/two(); view.n=pinch.n0*f; view.ys=Math.min(6,Math.max(.25,pinch.ys0*f)); renderChart(); return; }
     if(drag && e.buttons){ const r=svg.getBoundingClientRect(), k=view.W/r.width, sw=(view.W-6-54)/Math.max(1,view.slots||shown.length);
       const dx=(e.clientX-drag.x)*k, dy=(e.clientY-drag.y)*k;
       if(Math.abs(dx)>4||Math.abs(dy)>4) drag.moved=true;
       if(drag.moved){ view.off = drag.off + dx/sw; if(!drag.touch) view.yo = drag.yo + dy/(view.H-32)*view.span; renderChart(); return; } }
     chartPoint(e); });
-  svg.addEventListener('pointerup', e=>{ if(drag && !drag.moved) chartPoint(e); drag=null; });
+  const up = e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(drag && !drag.moved && e.type==='pointerup') chartPoint(e); drag=null; };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   svg.addEventListener('wheel', e=>{ e.preventDefault(); zoom(e.deltaY>0?1.15:1/1.15); }, {passive:false});
 })();
 $('chart').addEventListener('pointerleave', ()=>{ $('chart')._pinned=false; renderChart(); });
