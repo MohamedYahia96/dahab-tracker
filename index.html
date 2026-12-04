@@ -207,7 +207,7 @@ const sign = n => (n>0?'+':n<0?'−':'') + fmt(Math.abs(n));
 /* ---------- state ---------- */
 let price = null, priceTime = null, priceSrc = '', secPrice = null, secTime = null;
 let lastPrice = null;
-let pts = store.get('pts', []);               // [t, price]
+let pts = store.get('pts', []).filter(q=>Array.isArray(q) && q[0] <= Date.now()+60000);   // [t, price]; drop samples stamped in the future (saved while the PC clock was wrong)
 let rate = store.get('rate', 55.5);
 let offManual = store.get('off', null);
 /* last reading copied by hand from cbe.org.eg (daily average of market rates) */
