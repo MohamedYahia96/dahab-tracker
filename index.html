@@ -25,10 +25,12 @@
     --accent:#d9b863; --accent-soft:#2c2616; --up:#4cc38a; --down:#ff7a70; --warn:#f0b24d; color-scheme:dark;
     --cup:#6f93ff; --cdown:#ff6b62;
 }
+/* hidden for now (descriptions + sources status); delete this rule to bring them back */
+.hint:not(#setDetails .hint), #diagBox, p.foot{display:none}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font)}
 body{padding:0 max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));font-size:15px;line-height:1.5}
-.wrap{max-width:560px;margin:0 auto}
+.wrap{max-width:760px;margin:0 auto}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
 header{padding:18px 0 10px}
 .hero-label{color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -447,7 +449,7 @@ function setInfo(x){
 }
 function renderChart(){
   const svg = $('chart'), box = $('chartBox');
-  const W = Math.max(280, Math.round(box.clientWidth||340)), H = Math.round(Math.min(600, Math.max(380, innerHeight*0.62))), pl = 6, pr = 54, pt = 10, pb = 22;
+  const W = Math.max(280, Math.round(box.clientWidth||340)), H = Math.round(Math.min(480, Math.max(320, innerHeight*0.5))), pl = 6, pr = 54, pt = 10, pb = 22;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H+'px';
   let all = candles();
   if(ctype==='ha') all = heikin(all);
